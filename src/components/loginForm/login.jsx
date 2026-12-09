@@ -30,7 +30,7 @@ const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      await login(data);
+      const loggedInUser = await login(data);
 
       reset();
 
