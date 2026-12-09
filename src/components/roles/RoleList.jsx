@@ -25,10 +25,15 @@ export default function RoleList() {
   const [sort, setSort] = useState({ key: "name", dir: "asc" });
   const [modal, setModal] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [selectedPerms, setSelectedPerms]   = useState([]);
-  const [expandedMods, setExpandedMods]     = useState({});
+  const [selectedPerms, setSelectedPerms] = useState([]);
+  const [expandedMods, setExpandedMods] = useState({});
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
 
   const fetchRoles = useCallback(async () => {
     setLoading(true);
@@ -54,14 +59,17 @@ export default function RoleList() {
     }
   }, []);
 
-  useEffect(() => { fetchRoles(); }, [fetchRoles]);
+  useEffect(() => {
+    fetchRoles();
+  }, [fetchRoles]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return [...roles]
-      .filter((r) =>
-        (r.name ?? "").toLowerCase().includes(q) ||
-        (r.description ?? "").toLowerCase().includes(q)
+      .filter(
+        (r) =>
+          (r.name ?? "").toLowerCase().includes(q) ||
+          (r.description ?? "").toLowerCase().includes(q),
       )
       .sort((a, b) => {
         const av = String(a[sort.key] ?? "").toLowerCase();
@@ -75,13 +83,18 @@ export default function RoleList() {
   const pageData = filtered.slice((safePage - 1) * perPage, safePage * perPage);
 
   const handleSort = (key) => {
-    setSort((s) => ({ key, dir: s.key === key && s.dir === "asc" ? "desc" : "asc" }));
+    setSort((s) => ({
+      key,
+      dir: s.key === key && s.dir === "asc" ? "desc" : "asc",
+    }));
     setPage(1);
   };
 
   const sortIcon = (key) => {
     if (sort.key !== key) return <span className="ul-sort-icon">⇅</span>;
-    return <span className="ul-sort-icon">{sort.dir === "asc" ? "↑" : "↓"}</span>;
+    return (
+      <span className="ul-sort-icon">{sort.dir === "asc" ? "↑" : "↓"}</span>
+    );
   };
 
   const getPermIds = (role) =>
@@ -103,11 +116,14 @@ export default function RoleList() {
   };
   const openView = (r) => setModal({ type: "view", item: r });
   const openDel = (r) => setModal({ type: "delete", item: r });
-  const closeModal = () => { setModal(null); setError(null); };
+  const closeModal = () => {
+    setModal(null);
+    setError(null);
+  };
 
   const togglePerm = (id) =>
     setSelectedPerms((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
   const toggleMod = (mod) =>
@@ -117,7 +133,9 @@ export default function RoleList() {
     const ids = perms.map((p) => p._id);
     const allChecked = ids.every((id) => selectedPerms.includes(id));
     setSelectedPerms((prev) =>
-      allChecked ? prev.filter((id) => !ids.includes(id)) : [...new Set([...prev, ...ids])]
+      allChecked
+        ? prev.filter((id) => !ids.includes(id))
+        : [...new Set([...prev, ...ids])],
     );
   };
 
@@ -153,39 +171,72 @@ export default function RoleList() {
   };
 
   const resolvePermLabel = (p) =>
-    typeof p === "object" ? (p.label ?? p.key) : (allPermissions.find((x) => x._id === p)?.label ?? p);
+    typeof p === "object"
+      ? (p.label ?? p.key)
+      : (allPermissions.find((x) => x._id === p)?.label ?? p);
 
   const start = filtered.length === 0 ? 0 : (safePage - 1) * perPage + 1;
   const end = Math.min(safePage * perPage, filtered.length);
 
-  const groupedPerms = useMemo(() =>
-    allPermissions.reduce((acc, p) => {
-      const mod = p.module ?? "other";
-      if (!acc[mod]) acc[mod] = [];
-      acc[mod].push(p);
-      return acc;
-    }, {}),
-    [allPermissions]
+  const groupedPerms = useMemo(
+    () =>
+      allPermissions.reduce((acc, p) => {
+        const mod = p.module ?? "other";
+        if (!acc[mod]) acc[mod] = [];
+        acc[mod].push(p);
+        return acc;
+      }, {}),
+    [allPermissions],
   );
 
-  const sortedMods = useMemo(() => Object.keys(groupedPerms).sort(), [groupedPerms]);
+  const sortedMods = useMemo(
+    () => Object.keys(groupedPerms).sort(),
+    [groupedPerms],
+  );
 
   return (
     <>
       <div className="ul-header">
         <h2 className="ul-title">
           All Roles{" "}
-          <span style={{ color: "#a0b0c0", fontWeight: 400 }}>({filtered.length})</span>
+          <span style={{ color: "#a0b0c0", fontWeight: 400 }}>
+            ({filtered.length})
+          </span>
         </h2>
         <CanAccess permissions={["role:create"]}>
-          <button className="ul-add-btn" onClick={openAdd}>＋ Add Role</button>
+          <button className="ul-add-btn" onClick={openAdd}>
+            ＋ Add Role
+          </button>
         </CanAccess>
       </div>
 
       {error && (
-        <div style={{ background: "#fdecea", color: "#d93025", borderRadius: 8, padding: "0.7rem 1rem", marginBottom: "1rem", fontSize: "0.88rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          style={{
+            background: "#fdecea",
+            color: "#d93025",
+            borderRadius: 8,
+            padding: "0.7rem 1rem",
+            marginBottom: "1rem",
+            fontSize: "0.88rem",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <span>⚠️ {error}</span>
-          <button onClick={() => setError(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#d93025", fontWeight: 700 }}>✕</button>
+          <button
+            onClick={() => setError(null)}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              color: "#d93025",
+              fontWeight: 700,
+            }}
+          >
+            ✕
+          </button>
         </div>
       )}
 
@@ -197,13 +248,24 @@ export default function RoleList() {
               className="ul-search"
               placeholder="Search roles…"
               value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
           <div className="ul-per-page">
             Show
-            <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }}>
-              {[5, 10, 25].map((n) => <option key={n}>{n}</option>)}
+            <select
+              value={perPage}
+              onChange={(e) => {
+                setPerPage(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              {[5, 10, 25].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
             </select>
             entries
           </div>
@@ -219,47 +281,93 @@ export default function RoleList() {
                     className={`${sortable ? "sortable" : ""} ${sort.key === key ? `sort-${sort.dir}` : ""}`}
                     onClick={() => sortable && handleSort(key)}
                   >
-                    {label}{sortable && sortIcon(key)}
+                    {label}
+                    {sortable && sortIcon(key)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={5} className="ul-empty">⏳ Loading roles…</td></tr>
+                <tr>
+                  <td colSpan={5} className="ul-empty">
+                    ⏳ Loading roles…
+                  </td>
+                </tr>
               ) : pageData.length === 0 ? (
-                <tr><td colSpan={5} className="ul-empty">No roles found.</td></tr>
+                <tr>
+                  <td colSpan={5} className="ul-empty">
+                    No roles found.
+                  </td>
+                </tr>
               ) : (
                 pageData.map((r) => (
                   <tr key={r._id}>
-                    <td><span style={{ fontWeight: 600, color: "#1e2a3a", textTransform: "capitalize" }}>{r.name}</span></td>
-                    <td style={{ color: "#8a99aa", fontSize: "0.85rem" }}>{r.description || "—"}</td>
+                    <td>
+                      <span
+                        style={{
+                          fontWeight: 600,
+                          color: "#1e2a3a",
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {r.name}
+                      </span>
+                    </td>
+                    <td style={{ color: "#8a99aa", fontSize: "0.85rem" }}>
+                      {r.description || "—"}
+                    </td>
                     <td>
                       <div className="rl-perm-chips">
                         {(r.permissions ?? []).slice(0, 3).map((p, i) => (
-                          <span key={i} className="ul-role">{resolvePermLabel(p)}</span>
+                          <span key={i} className="ul-role">
+                            {resolvePermLabel(p)}
+                          </span>
                         ))}
                         {(r.permissions ?? []).length > 3 && (
-                          <span className="ul-role">+{r.permissions.length - 3} more</span>
+                          <span className="ul-role">
+                            +{r.permissions.length - 3} more
+                          </span>
                         )}
-                        {(r.permissions ?? []).length === 0 && <span style={{ color: "#a0b0c0" }}>—</span>}
+                        {(r.permissions ?? []).length === 0 && (
+                          <span style={{ color: "#a0b0c0" }}>—</span>
+                        )}
                       </div>
                     </td>
                     <td>
-                      {r.isSystem
-                        ? <span className="ul-badge active">Yes</span>
-                        : <span className="ul-badge inactive">No</span>}
+                      {r.isSystem ? (
+                        <span className="ul-badge active">Yes</span>
+                      ) : (
+                        <span className="ul-badge inactive">No</span>
+                      )}
                     </td>
                     <td>
                       <div className="ul-actions">
                         <CanAccess permissions={["role:read"]}>
-                          <button className="ul-btn view" onClick={() => openView(r)}>👁 View</button>
+                          <button
+                            className="ul-btn view"
+                            onClick={() => openView(r)}
+                          >
+                            👁 View
+                          </button>
                         </CanAccess>
                         <CanAccess permissions={["role:update"]}>
-                          <button className="ul-btn edit" onClick={() => openEdit(r)} disabled={r.isSystem}>✏️ Edit</button>
+                          <button
+                            className="ul-btn edit"
+                            onClick={() => openEdit(r)}
+                            disabled={r.isSystem}
+                          >
+                            ✏️ Edit
+                          </button>
                         </CanAccess>
                         <CanAccess permissions={["role:delete"]}>
-                          <button className="ul-btn delete" onClick={() => openDel(r)} disabled={r.isSystem}>🗑 Delete</button>
+                          <button
+                            className="ul-btn delete"
+                            onClick={() => openDel(r)}
+                            disabled={r.isSystem}
+                          >
+                            🗑 Delete
+                          </button>
                         </CanAccess>
                       </div>
                     </td>
@@ -271,21 +379,46 @@ export default function RoleList() {
         </div>
 
         <div className="ul-footer">
-          <span className="ul-info">Showing {start}–{end} of {filtered.length} entries</span>
+          <span className="ul-info">
+            Showing {start}–{end} of {filtered.length} entries
+          </span>
           <div className="ul-pagination">
-            <button className="ul-page-btn" disabled={safePage === 1} onClick={() => setPage(safePage - 1)}>‹ Prev</button>
+            <button
+              className="ul-page-btn"
+              disabled={safePage === 1}
+              onClick={() => setPage(safePage - 1)}
+            >
+              ‹ Prev
+            </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-              <button key={p} className={`ul-page-btn ${p === safePage ? "active" : ""}`} onClick={() => setPage(p)}>{p}</button>
+              <button
+                key={p}
+                className={`ul-page-btn ${p === safePage ? "active" : ""}`}
+                onClick={() => setPage(p)}
+              >
+                {p}
+              </button>
             ))}
-            <button className="ul-page-btn" disabled={safePage === totalPages} onClick={() => setPage(safePage + 1)}>Next ›</button>
+            <button
+              className="ul-page-btn"
+              disabled={safePage === totalPages}
+              onClick={() => setPage(safePage + 1)}
+            >
+              Next ›
+            </button>
           </div>
         </div>
       </div>
 
       {modal && (
         <div className="ul-modal-overlay" onClick={closeModal}>
-          <div className="ul-modal rl-modal-wide" onClick={(e) => e.stopPropagation()}>
-            <button className="ul-modal-close" onClick={closeModal}>✕</button>
+          <div
+            className="ul-modal rl-modal-wide"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button className="ul-modal-close" onClick={closeModal}>
+              ✕
+            </button>
 
             {modal.type === "view" && (
               <>
@@ -302,16 +435,25 @@ export default function RoleList() {
                 ))}
                 <div className="ul-view-row">
                   <span className="ul-view-label">Permissions</span>
-                  <div className="rl-perm-chips" style={{ justifyContent: "flex-end" }}>
-                    {(modal.item.permissions ?? []).length === 0
-                      ? <span style={{ color: "#a0b0c0" }}>None</span>
-                      : (modal.item.permissions ?? []).map((p, i) => (
-                          <span key={i} className="ul-role">{resolvePermLabel(p)}</span>
-                        ))}
+                  <div
+                    className="rl-perm-chips"
+                    style={{ justifyContent: "flex-end" }}
+                  >
+                    {(modal.item.permissions ?? []).length === 0 ? (
+                      <span style={{ color: "#a0b0c0" }}>None</span>
+                    ) : (
+                      (modal.item.permissions ?? []).map((p, i) => (
+                        <span key={i} className="ul-role">
+                          {resolvePermLabel(p)}
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
                 <div className="ul-modal-actions">
-                  <button className="ul-modal-cancel" onClick={closeModal}>Close</button>
+                  <button className="ul-modal-cancel" onClick={closeModal}>
+                    Close
+                  </button>
                 </div>
               </>
             )}
@@ -327,77 +469,118 @@ export default function RoleList() {
                       placeholder="e.g. editor"
                       {...register("name", { required: "Name is required" })}
                     />
-                    {errors.name && <span style={{ color: "#d93025", fontSize: "0.78rem" }}>{errors.name.message}</span>}
+                    {errors.name && (
+                      <span style={{ color: "#d93025", fontSize: "0.78rem" }}>
+                        {errors.name.message}
+                      </span>
+                    )}
                   </div>
 
                   <div className="ul-form-group">
                     <label>Description</label>
-                    <input placeholder="Optional description" {...register("description")} />
+                    <input
+                      placeholder="Optional description"
+                      {...register("description")}
+                    />
                   </div>
 
                   <div className="ul-form-group">
                     <label>Permissions</label>
                     <div className="rl-perm-list">
-                    {allPermissions.length === 0 ? (
-                      <span style={{ color: "#a0b0c0", fontSize: "0.85rem" }}>No permissions available.</span>
-                    ) : (
-                      sortedMods.map((mod) => {
-                        const perms      = groupedPerms[mod];
-                        const ids        = perms.map((p) => p._id);
-                        const allChecked = ids.every((id) => selectedPerms.includes(id));
-                        const someChecked = ids.some((id) => selectedPerms.includes(id));
-                        const isOpen     = !!expandedMods[mod];
-                        return (
-                          <div key={mod} className="rl-perm-group">
-                            {/* Module header */}
-                            <div className="rl-perm-group-header">
-                              <button
-                                type="button"
-                                className="rl-perm-group-toggle"
-                                onClick={() => toggleMod(mod)}
-                              >
-                                <span className="rl-chevron">{isOpen ? "▾" : "▸"}</span>
-                                <span className="rl-mod-name">{mod}</span>
-                                <span className="rl-mod-count">{perms.length}</span>
-                              </button>
-                              <label className="rl-select-all">
-                                <input
-                                  type="checkbox"
-                                  checked={allChecked}
-                                  ref={(el) => { if (el) el.indeterminate = !allChecked && someChecked; }}
-                                  onChange={() => toggleModAll(mod, perms)}
-                                />
-                                <span>All</span>
-                              </label>
-                            </div>
-
-                            {/* Permission rows */}
-                            {isOpen && (
-                              <div className="rl-perm-rows">
-                                {perms.map((p) => (
-                                  <label key={p._id} className="rl-perm-check">
-                                    <input
-                                      type="checkbox"
-                                      checked={selectedPerms.includes(p._id)}
-                                      onChange={() => togglePerm(p._id)}
-                                    />
-                                    <span className="rl-perm-label">{p.label}</span>
-                                    <span className="rl-perm-key">{p.key}</span>
-                                  </label>
-                                ))}
+                      {allPermissions.length === 0 ? (
+                        <span style={{ color: "#a0b0c0", fontSize: "0.85rem" }}>
+                          No permissions available.
+                        </span>
+                      ) : (
+                        sortedMods.map((mod) => {
+                          const perms = groupedPerms[mod];
+                          const ids = perms.map((p) => p._id);
+                          const allChecked = ids.every((id) =>
+                            selectedPerms.includes(id),
+                          );
+                          const someChecked = ids.some((id) =>
+                            selectedPerms.includes(id),
+                          );
+                          const isOpen = !!expandedMods[mod];
+                          return (
+                            <div key={mod} className="rl-perm-group">
+                              {/* Module header */}
+                              <div className="rl-perm-group-header">
+                                <button
+                                  type="button"
+                                  className="rl-perm-group-toggle"
+                                  onClick={() => toggleMod(mod)}
+                                >
+                                  <span className="rl-chevron">
+                                    {isOpen ? "▾" : "▸"}
+                                  </span>
+                                  <span className="rl-mod-name">{mod}</span>
+                                  <span className="rl-mod-count">
+                                    {perms.length}
+                                  </span>
+                                </button>
+                                <label className="rl-select-all">
+                                  <input
+                                    type="checkbox"
+                                    checked={allChecked}
+                                    ref={(el) => {
+                                      if (el)
+                                        el.indeterminate =
+                                          !allChecked && someChecked;
+                                    }}
+                                    onChange={() => toggleModAll(mod, perms)}
+                                  />
+                                  <span>All</span>
+                                </label>
                               </div>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
+
+                              {/* Permission rows */}
+                              {isOpen && (
+                                <div className="rl-perm-rows">
+                                  {perms.map((p) => (
+                                    <label
+                                      key={p._id}
+                                      className="rl-perm-check"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedPerms.includes(p._id)}
+                                        onChange={() => togglePerm(p._id)}
+                                      />
+                                      <span className="rl-perm-label">
+                                        {p.label}
+                                      </span>
+                                      <span className="rl-perm-key">
+                                        {p.key}
+                                      </span>
+                                    </label>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
-                </div>{/* end rl-modal-scroll */}
+                </div>
+                {/* end rl-modal-scroll */}
 
                 <div className="ul-modal-actions">
-                  <button type="button" className="ul-modal-cancel" onClick={closeModal}>Cancel</button>
-                  <button type="submit" className="ul-modal-save" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+                  <button
+                    type="button"
+                    className="ul-modal-cancel"
+                    onClick={closeModal}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="ul-modal-save"
+                    disabled={saving}
+                  >
+                    {saving ? "Saving…" : "Save"}
+                  </button>
                 </div>
               </form>
             )}
@@ -406,11 +589,21 @@ export default function RoleList() {
               <>
                 <h3>Delete Role</h3>
                 <p className="ul-confirm-text">
-                  Are you sure you want to delete <strong>{modal.item.name}</strong>? This action cannot be undone.
+                  Are you sure you want to delete{" "}
+                  <strong>{modal.item.name}</strong>? This action cannot be
+                  undone.
                 </p>
                 <div className="ul-modal-actions">
-                  <button className="ul-modal-cancel" onClick={closeModal}>Cancel</button>
-                  <button className="ul-modal-delete" onClick={handleDelete} disabled={saving}>{saving ? "Deleting…" : "Delete"}</button>
+                  <button className="ul-modal-cancel" onClick={closeModal}>
+                    Cancel
+                  </button>
+                  <button
+                    className="ul-modal-delete"
+                    onClick={handleDelete}
+                    disabled={saving}
+                  >
+                    {saving ? "Deleting…" : "Delete"}
+                  </button>
                 </div>
               </>
             )}

@@ -1,5 +1,6 @@
 import Dashboard from "../components/dashboard/Dashboard";
 import UserList from "../components/users/UserList";
+import UserProfile from "../components/users/UserProfile";
 import Settings from "../components/settings/Settings";
 import Login from "../components/loginForm/login";
 import AccessError from "../errors/AccessError";
@@ -13,9 +14,10 @@ export const publicRoutes = [
 ];
 
 export const protectedRoutes = [
-  { path: "/dashboard", element: <Dashboard /> },
-  { path: "/users", element: <UserList />, permissions: ["user:read"] },
-  { path: "/roles", element: <RoleList />, permissions: ["role:read"] },
-  { path: "/permissions", element: <PermissionList />, permissions: ["permission:read"] },
-  { path: "/settings", element: <Settings /> },
+  { path: "/dashboard",              element: <Dashboard /> },
+  { path: "/users",                  element: <UserList />,       permissions: ["user:read"] },
+  { path: "/users/:userId/profile",  element: <UserProfile />,    permissions: ["user:read"] },
+  { path: "/roles",                  element: <RoleList />,       permissions: ["role:read"] },
+  { path: "/permissions",            element: <PermissionList />, permissions: ["permission:read"] },
+  { path: "/settings",               element: <Settings /> },
 ];

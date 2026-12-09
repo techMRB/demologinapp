@@ -21,8 +21,11 @@ const DashboardLayout = () => {
   const activeKey =
     navLinks.find((l) => l.path && location.pathname === l.path)?.key ?? "dashboard";
 
-  const pageTitle =
-    navLinks.find((l) => l.key === activeKey)?.label ?? "Dashboard";
+  const isProfilePage = location.pathname.includes("/profile");
+
+  const pageTitle = isProfilePage
+    ? "My Profile"
+    : navLinks.find((l) => l.key === activeKey)?.label ?? "Dashboard";
 
   const userInitials = (user?.name ?? user?.userName ?? "?")
     .split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);

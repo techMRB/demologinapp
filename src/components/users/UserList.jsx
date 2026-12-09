@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import "./UserList.css";
 import api from "../../client/axiosClient";
 import { APIEndpoint } from "../../constant/constant";
@@ -31,6 +32,7 @@ const COLUMNS = [
 export default function UserList() {
   const { hasPermission } = useAuth();
   const canReadAll = hasPermission("user:read");
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -319,7 +321,7 @@ export default function UserList() {
                         <CanAccess permissions={["user:update"]}>
                           <button
                             className="ul-btn edit"
-                            onClick={() => openEdit(u)}
+                            onClick={() => navigate(`/users/${u._id}/profile`)}
                           >
                             ✏️ Edit
                           </button>
