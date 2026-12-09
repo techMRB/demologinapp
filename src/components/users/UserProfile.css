@@ -1,0 +1,332 @@
+/* ── Page wrapper ── */
+.up-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.up-loading,
+.up-error {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #8a99aa;
+  font-size: 0.95rem;
+}
+
+.up-error { color: #d93025; }
+
+/* ── Card ── */
+.up-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+/* ── Avatar section ── */
+.up-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 2rem 1.5rem;
+  background: linear-gradient(135deg, #007bff11, #00c6ff11);
+  border-bottom: 1px solid #eef1f5;
+  flex-wrap: wrap;
+}
+
+/* Avatar wrap — hover reveals overlay */
+.up-avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.up-avatar-img,
+.up-avatar-initials {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.up-avatar-initials {
+  background: linear-gradient(135deg, #007bff, #00c6ff);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.up-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.up-avatar-wrap:hover .up-avatar-overlay {
+  opacity: 1;
+}
+
+.up-avatar-edit-icon { font-size: 1.1rem; }
+.up-avatar-edit-text {
+  font-size: 0.7rem;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Avatar info */
+.up-avatar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.up-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1e2a3a;
+}
+
+.up-role-badge {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: #eef3ff;
+  color: #3b5bdb;
+  text-transform: capitalize;
+  width: fit-content;
+}
+
+.up-status {
+  font-size: 0.78rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.up-status.verified   { color: #1a9e4a; }
+.up-status.unverified { color: #d93025; }
+
+/* ── Details ── */
+.up-details {
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.up-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #f0f3f7;
+  font-size: 0.9rem;
+}
+
+.up-detail-row:last-child { border-bottom: none; }
+
+.up-detail-label {
+  color: #8a99aa;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.up-detail-value {
+  color: #1e2a3a;
+  font-weight: 500;
+}
+
+/* ── Actions ── */
+.up-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 1.2rem 2rem;
+  border-top: 1px solid #eef1f5;
+  flex-wrap: wrap;
+}
+
+.up-btn-back {
+  padding: 0.55rem 1.2rem;
+  border: 1px solid #dde3ec;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #5a6a7a;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.up-btn-back:hover { background: #f0f3f7; }
+
+.up-btn-edit {
+  padding: 0.55rem 1.2rem;
+  background: linear-gradient(135deg, #007bff, #00c6ff);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.up-btn-edit:hover   { opacity: 0.9; }
+.up-btn-edit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── Edit form ── */
+.up-form {
+  padding: 1.5rem 2rem 0;
+}
+
+.up-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.2rem;
+}
+
+.up-err {
+  color: #d93025;
+  font-size: 0.76rem;
+  margin-top: 0.2rem;
+  display: block;
+}
+
+.up-form-error {
+  background: #fdecea;
+  color: #d93025;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Avatar modal ── */
+.up-avatar-modal {
+  max-width: 380px;
+}
+
+.up-avatar-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.up-avatar-preview {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #eef3ff;
+}
+
+.up-avatar-preview-initials {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #007bff, #00c6ff);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.up-btn-choose {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1.5px dashed #007bff;
+  background: #f0f6ff;
+  border-radius: 8px;
+  color: #007bff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  transition: background 0.2s;
+}
+
+.up-btn-choose:hover { background: #e0eeff; }
+
+/* ── Responsive ── */
+
+/* Mobile — up to 480px */
+@media (max-width: 480px) {
+  .up-page { padding: 0.5rem; }
+
+  .up-avatar-section {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1rem 1rem;
+  }
+
+  .up-avatar-info { align-items: center; }
+
+  .up-details { padding: 1rem; }
+
+  .up-form { padding: 1rem 1rem 0; }
+
+  .up-form-grid { grid-template-columns: 1fr; }
+
+  .up-actions {
+    padding: 1rem;
+    justify-content: stretch;
+    flex-direction: column;
+  }
+
+  .up-btn-back,
+  .up-btn-edit { width: 100%; text-align: center; }
+
+  .up-avatar-wrap,
+  .up-avatar-img,
+  .up-avatar-initials {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* Tablet — 481px to 768px */
+@media (min-width: 481px) and (max-width: 768px) {
+  .up-page { padding: 0.75rem; }
+
+  .up-avatar-section { padding: 1.5rem; }
+
+  .up-form-grid { grid-template-columns: 1fr; }
+
+  .up-actions { padding: 1rem 1.5rem; }
+}
+
+/* Laptop — 769px to 1024px */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .up-page { max-width: 640px; }
+
+  .up-form-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Desktop — 1025px and above */
+@media (min-width: 1025px) {
+  .up-page { max-width: 720px; }
+
+  .up-form-grid { grid-template-columns: 1fr 1fr; }
+}
