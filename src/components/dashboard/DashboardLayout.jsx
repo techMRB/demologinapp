@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./Dashboard.css";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
+import { resolveProfileImage } from "../../utils/imageUtils";
 
 const navLinks = [
   { key: "dashboard",   icon: "🏠", label: "Dashboard",   path: "/dashboard" },
@@ -32,6 +33,7 @@ const DashboardLayout = () => {
 
   const displayName = user?.name ?? user?.userName ?? "User";
   const displayRole = user?.role ?? user?.userRole ?? "—";
+  const avatarImageUrl = resolveProfileImage(user?.profileImage);
 
   const handleNav = async (link) => {
     if (link.key === "logout") {
@@ -53,8 +55,13 @@ const DashboardLayout = () => {
           </button>
         </div>
 
-        <div className="db-profile">
-          <div className="db-avatar">{userInitials}</div>
+        <div className="db-profile" onClick={() => navigate(`/users/${user?.id}/profile`)} style={{ cursor: "pointer" }}>
+          <div className="db-avatar">
+            {avatarImageUrl
+              ? <img src={avatarImageUrl} alt={displayName} className="db-avatar-img" />
+              : userInitials
+            }
+          </div>
           {!collapsed && (
             <div className="db-profile-info">
               <span className="db-username">{displayName}</span>
@@ -83,7 +90,12 @@ const DashboardLayout = () => {
           <h1 className="db-page-title">{pageTitle}</h1>
           <div className="db-header-right">
             <span className="db-notification">🔔</span>
-            <div className="db-header-avatar">{userInitials}</div>
+            <div className="db-header-avatar">
+              {avatarImageUrl
+                ? <img src={avatarImageUrl} alt={displayName} className="db-avatar-img" />
+                : userInitials
+              }
+            </div>
           </div>
         </header>
 
