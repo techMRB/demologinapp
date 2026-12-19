@@ -86,7 +86,11 @@ export default function UserProfile() {
   const reloadAndSync = async () => {
     const rawUser = await loadUser();
     if (rawUser && isOwnProfile)
-      updateLoggedInUser({ profileImage: rawUser.profileImage });
+      updateLoggedInUser({
+        name: rawUser.name,
+        profileImage: rawUser.profileImage,
+        contact: rawUser.userContact,
+      });
   };
 
   // Free preview image memory when it changes or the page closes

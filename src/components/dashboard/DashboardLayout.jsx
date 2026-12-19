@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./Dashboard.css";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
@@ -15,6 +15,7 @@ const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -35,6 +36,15 @@ const DashboardLayout = () => {
   const avatarImageUrl = resolveProfileImage(user?.profileImage);
 
   const handleNav = (link) => navigate(link.path);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target))
+        setShowUserMenu(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -89,8 +99,8 @@ const DashboardLayout = () => {
             <span className="db-notification">🔔</span>
             <div
               className="db-header-avatar-wrap"
-              onMouseEnter={() => setShowUserMenu(true)}
-              onMouseLeave={() => setShowUserMenu(false)}
+              ref={menuRef}
+              onClick={() => setShowUserMenu((v) => !v)}
             >
               <div className="db-header-avatar">
                 {avatarImageUrl
