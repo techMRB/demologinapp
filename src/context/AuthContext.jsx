@@ -5,26 +5,31 @@ import {
   useEffect,
   useCallback,
   useRef,
+  useMemo,
 } from "react";
 
 import api, {
   setAccessToken,
   registerForceLogout,
+  refreshSession,
 } from "../client/axiosClient";
 import { useIdleTimer } from "../utils/idleTimer";
 import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
+
 export const AuthProvider = ({ children }) => {
+  const navigate = useNavigate();
+
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionMessage, setSessionMessage] = useState(null);
   const isLoggingOut = useRef(false);
-  const navigate = useNavigate();
 
+  // Logout
   const logout = useCallback(
     async (message) => {
-      if (isLoggingOut.current) return;
+      if (isLoggingOut.current) return; // already logging out
       isLoggingOut.current = true;
       try {
         await api.post("/auth/logout"); // tells backend to invalidate refresh token
@@ -33,21 +38,19 @@ export const AuthProvider = ({ children }) => {
       }
       setAccessToken(null);
       setUser(null);
-      if (message) setSessionMessage(message);
-      navigate("/");
+      if (typeof message === "string") setSessionMessage(message);
       isLoggingOut.current = false;
+      navigate("/", { replace: true });
     },
     [navigate],
   );
 
-  // axiosClient.js can't use React state directly, so we hand it this
-
-  // function to call whenever it needs to force a logout.
-
+  //  Let axiosClient call logout when the session can't be refreshed
   useEffect(() => {
     registerForceLogout(logout);
   }, [logout]);
 
+  // Login
   const login = useCallback(async (credentials) => {
     setSessionMessage(null);
     const response = await api.post("/auth/login", credentials);
@@ -56,15 +59,17 @@ export const AuthProvider = ({ children }) => {
     return response.data.user;
   }, []);
 
-  // On first load, try to silently restore the session using the
-  // refresh-token cookie (covers page reloads / new tabs).
+  // Update logged-in user (e.g. after editing profile)
+  const updateUser = useCallback((changes) => {
+    setUser((prev) => (prev ? { ...prev, ...changes } : null));
+  }, []);
 
+  // Restore session on page load / new tab
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const response = await api.post("/auth/refresh");
+        const response = await refreshSession();
         console.log("[AuthContext] Restored session:", response.data);
-        setAccessToken(response.data.accessToken);
         setUser(response.data.user);
       } catch (err) {
         setAccessToken(null);
@@ -76,27 +81,46 @@ export const AuthProvider = ({ children }) => {
     restoreSession();
   }, []);
 
+  // Auto logout after inactivity
   const handleIdleLogout = useCallback(() => {
     logout("You were logged out after an hour of inactivity.");
   }, [logout]);
+
   useIdleTimer(handleIdleLogout, Boolean(user));
 
+  // Check if user has any of the given permissions
   const hasPermission = useCallback(
     (...perms) =>
       Boolean(user) && perms.some((p) => user.permissions?.includes(p)),
     [user],
   );
 
-  const contextValue = {
-    user,
-    isAuthenticated: Boolean(user),
-    isLoading,
-    sessionMessage,
-    clearSessionMessage: () => setSessionMessage(null),
-    login,
-    logout,
-    hasPermission,
-  };
+  // context value
+  const clearSessionMessage = useCallback(() => setSessionMessage(null), []);
+
+  const contextValue = useMemo(
+    () => ({
+      user,
+      isAuthenticated: Boolean(user),
+      isLoading,
+      login,
+      logout,
+      updateUser,
+      hasPermission,
+      sessionMessage,
+      clearSessionMessage,
+    }),
+    [
+      user,
+      isLoading,
+      login,
+      logout,
+      updateUser,
+      hasPermission,
+      sessionMessage,
+      clearSessionMessage,
+    ],
+  );
   return (
     <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
