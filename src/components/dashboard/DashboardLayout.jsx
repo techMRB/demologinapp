@@ -9,23 +9,22 @@ const navLinks = [
   { key: "users",       icon: "👥", label: "Users",       path: "/users" },
   { key: "roles",       icon: "🎭", label: "Roles",       path: "/roles" },
   { key: "permissions", icon: "🔑", label: "Permissions", path: "/permissions" },
-  { key: "settings",    icon: "⚙️", label: "Settings",    path: "/settings" },
-  { key: "logout",      icon: "🚪", label: "Logout" },
 ];
 
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   const activeKey =
     navLinks.find((l) => l.path && location.pathname === l.path)?.key ?? "dashboard";
 
-  const isProfilePage = location.pathname.includes("/profile");
-
-  const pageTitle = isProfilePage
+  const pageTitle = location.pathname.includes("/profile")
     ? "My Profile"
+    : location.pathname === "/settings"
+    ? "Settings"
     : navLinks.find((l) => l.key === activeKey)?.label ?? "Dashboard";
 
   const userInitials = (user?.name ?? user?.userName ?? "?")
@@ -35,13 +34,11 @@ const DashboardLayout = () => {
   const displayRole = user?.role ?? user?.userRole ?? "—";
   const avatarImageUrl = resolveProfileImage(user?.profileImage);
 
-  const handleNav = async (link) => {
-    if (link.key === "logout") {
-      await logout();
-      navigate("/");
-      return;
-    }
-    navigate(link.path);
+  const handleNav = (link) => navigate(link.path);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/");
   };
 
   return (
@@ -74,7 +71,7 @@ const DashboardLayout = () => {
           {navLinks.map((link) => (
             <button
               key={link.key}
-              className={`db-nav-link ${activeKey === link.key ? "active" : ""} ${link.key === "logout" ? "logout" : ""}`}
+              className={`db-nav-link ${activeKey === link.key ? "active" : ""}`}
               onClick={() => handleNav(link)}
             >
               <span className="db-nav-icon">{link.icon}</span>
@@ -90,11 +87,34 @@ const DashboardLayout = () => {
           <h1 className="db-page-title">{pageTitle}</h1>
           <div className="db-header-right">
             <span className="db-notification">🔔</span>
-            <div className="db-header-avatar">
-              {avatarImageUrl
-                ? <img src={avatarImageUrl} alt={displayName} className="db-avatar-img" />
-                : userInitials
-              }
+            <div
+              className="db-header-avatar-wrap"
+              onMouseEnter={() => setShowUserMenu(true)}
+              onMouseLeave={() => setShowUserMenu(false)}
+            >
+              <div className="db-header-avatar">
+                {avatarImageUrl
+                  ? <img src={avatarImageUrl} alt={displayName} className="db-avatar-img" />
+                  : userInitials
+                }
+              </div>
+              {showUserMenu && (
+                <div className="db-user-menu">
+                  <div className="db-user-menu-info">
+                    <span className="db-user-menu-name">{displayName}</span>
+                    <span className="db-user-menu-role">{displayRole}</span>
+                  </div>
+                  <button className="db-user-menu-item" onClick={() => navigate(`/users/${user?.id}/profile`)}>
+                    👤 View Profile
+                  </button>
+                  <button className="db-user-menu-item" onClick={() => navigate("/settings")}>
+                    ⚙️ Settings
+                  </button>
+                  <button className="db-user-menu-item logout" onClick={handleLogout}>
+                    🚪 Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
